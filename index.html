@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080d1c">
+<title>NEON DODGE</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d1c;color:#f4f7ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
+body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 10%,#18274a 0,#080d1c 62%)}
+#app{width:min(100vw,520px);height:100dvh;max-height:920px;display:flex;flex-direction:column;padding:18px 16px 16px;gap:12px}
+header{display:flex;align-items:center;justify-content:space-between}.brand{font-weight:950;letter-spacing:3px;font-size:19px}.brand span{color:#39e6d0}.pill{border:1px solid #344363;border-radius:30px;padding:7px 12px;color:#aab9d8;font-size:12px}
+.stats{display:flex;justify-content:space-between;gap:10px}.stat{flex:1;background:#121c32;border:1px solid #263656;border-radius:14px;padding:9px 12px}.stat small{display:block;color:#8293b7;font-size:10px;letter-spacing:1.4px}.stat strong{font-size:21px}
+#stage{position:relative;flex:1;min-height:300px;border:1px solid #304368;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#101c34,#0b1327);box-shadow:0 18px 60px #0008}
+canvas{width:100%;height:100%;display:block}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:25px;background:#071020c9;text-align:center}
+.panel{max-width:300px}.panel h1{font-size:35px;line-height:1;margin:0 0 12px;letter-spacing:2px}.panel p{color:#aab8d3;line-height:1.5;font-size:14px}
+button{border:0;border-radius:14px;background:linear-gradient(135deg,#40ead4,#20b9e8);color:#071322;font-weight:900;font-size:16px;padding:14px 28px;min-width:175px;box-shadow:0 8px 28px #23d9cf33}
+.hint{text-align:center;color:#8394b5;font-size:12px;letter-spacing:.3px}.controls{display:flex;justify-content:center;gap:12px}.controls button{min-width:0;width:76px;padding:12px;font-size:20px;background:#172542;color:#eaf5ff;border:1px solid #34496e;box-shadow:none}
+@media(min-height:760px){#app{padding-top:24px;gap:16px}.stat{padding:12px 14px}#stage{min-height:400px}}
+</style>
+</head>
+<body><main id="app">
+<header><div class="brand">NEON <span>DODGE</span></div><div class="pill">ARCADE • 01</div></header>
+<section class="stats"><div class="stat"><small>SCORE</small><strong id="score">0</strong></div><div class="stat"><small>BEST</small><strong id="best">0</strong></div><div class="stat"><small>LEVEL</small><strong id="level">1</strong></div></section>
+<div id="stage"><canvas id="game"></canvas><div class="overlay" id="overlay"><div class="panel"><h1>NEON<br><span style="color:#39e6d0">DODGE</span></h1><p>Dodge the falling blocks. Move left and right, survive as long as you can, and beat your best score.</p><button id="start">PLAY NOW</button><p style="font-size:11px">Drag, tap the sides, or use the buttons below.</p></div></div></div>
+<div class="controls"><button id="left" aria-label="Move left">◀</button><button id="right" aria-label="Move right">▶</button></div>
+<div class="hint">DRAG TO MOVE  ·  AVOID THE RED BLOCKS</div>
+</main>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),stage=document.getElementById('stage');
+const scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),levelEl=document.getElementById('level'),overlay=document.getElementById('overlay'),startBtn=document.getElementById('start');
+let w=0,h=0,player,blocks=[],particles=[],score=0,best=Number(localStorage.getItem('neonDodgeBest')||0),running=false,last=0,spawn=0,speed=190,move=0;
+bestEl.textContent=best;
+function resize(){const r=stage.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);if(!player)player={x:w/2,y:h-58,r:13};player.y=h-58;player.x=Math.max(18,Math.min(w-18,player.x))}
+new ResizeObserver(resize).observe(stage);resize();
+function reset(){score=0;speed=190;spawn=0;blocks=[];particles=[];player={x:w/2,y:h-58,r:13};scoreEl.textContent='0';levelEl.textContent='1'}
+function start(){reset();running=true;overlay.style.display='none';last=performance.now();requestAnimationFrame(loop)}
+function end(){running=false;best=Math.max(best,Math.floor(score));localStorage.setItem('neonDodgeBest',best);bestEl.textContent=best;overlay.innerHTML='<div class="panel"><h1>GAME<br><span style="color:#ff5579">OVER</span></h1><p>Your score: <b>'+Math.floor(score)+'</b><br>Best score: <b>'+best+'</b></p><button id="again">TRY AGAIN</button></div>';overlay.style.display='grid';document.getElementById('again').onclick=start}
+function burst(x,y){for(let i=0;i<18;i++)particles.push({x,y,vx:(Math.random()-.5)*220,vy:(Math.random()-.5)*220,life:.55})}
+function loop(t){if(!running)return;let dt=Math.min((t-last)/1000,.035);last=t;score+=dt*10;speed=190+Math.min(score*2.4,280);spawn-=dt;if(spawn<=0){let bw=25+Math.random()*28;blocks.push({x:8+Math.random()*(w-bw-16),y:-35,bw,bh:20+Math.random()*24});spawn=Math.max(.27,.82-score/260)}
+player.x+=move*300*dt;player.x=Math.max(player.r+5,Math.min(w-player.r-5,player.x));
+for(let b of blocks)b.y+=speed*dt;
+blocks=blocks.filter(b=>b.y<h+50);
+for(let b of blocks){let nx=Math.max(b.x,Math.min(player.x,b.x+b.bw)),ny=Math.max(b.y,Math.min(player.y,b.y+b.bh));if((player.x-nx)**2+(player.y-ny)**2<(player.r+2)**2){burst(player.x,player.y);draw();end();return}}
+for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}particles=particles.filter(p=>p.life>0);
+scoreEl.textContent=Math.floor(score);levelEl.textContent=1+Math.floor(score/100);draw();requestAnimationFrame(loop)}
+function draw(){ctx.clearRect(0,0,w,h);ctx.strokeStyle='#263958';ctx.lineWidth=1;for(let x=0;x<w;x+=36){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=0;y<h;y+=36){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+for(let b of blocks){ctx.shadowBlur=15;ctx.shadowColor='#ff426b';ctx.fillStyle='#ff426b';round(b.x,b.y,b.bw,b.bh,6);ctx.shadowBlur=0}
+for(let p of particles){ctx.globalAlpha=Math.max(0,p.life*2);ctx.fillStyle='#42ead8';ctx.fillRect(p.x,p.y,3,3)}ctx.globalAlpha=1;
+ctx.shadowBlur=22;ctx.shadowColor='#39e6d0';ctx.fillStyle='#39e6d0';ctx.beginPath();ctx.moveTo(player.x,player.y-player.r-3);ctx.lineTo(player.x+player.r,player.y+player.r);ctx.lineTo(player.x-player.r,player.y+player.r);ctx.closePath();ctx.fill();ctx.shadowBlur=0}
+function round(x,y,ww,hh,r){ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);ctx.fill()}
+function steer(dir){move=dir}
+document.getElementById('left').addEventListener('pointerdown',e=>{e.preventDefault();steer(-1)});document.getElementById('right').addEventListener('pointerdown',e=>{e.preventDefault();steer(1)});
+for(let id of ['left','right'])document.getElementById(id).addEventListener('pointerup',()=>steer(0));
+for(let id of ['left','right'])document.getElementById(id).addEventListener('pointerleave',()=>steer(0));
+stage.addEventListener('pointerdown',e=>{if(!running)return;const r=stage.getBoundingClientRect();player.x=e.clientX-r.left});
+stage.addEventListener('pointermove',e=>{if(!running||e.buttons===0)return;const r=stage.getBoundingClientRect();player.x=e.clientX-r.left});
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')steer(-1);if(e.key==='ArrowRight'||e.key==='d')steer(1)});
+window.addEventListener('keyup',()=>steer(0));startBtn.addEventListener('click',start);draw();
+})();
+</script></body></html>
