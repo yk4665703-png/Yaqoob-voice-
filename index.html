@@ -48,19 +48,30 @@ function tone(freq=440,duration=.06,type='sine'){if(!soundOn)return;try{audio=au
 function openShop(){
 const wasRunning=running&&!paused;
 if(wasRunning){paused=true;pauseBtn.textContent='▶'}
+const today=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0');
+let claimedToday=false;try{claimedToday=localStorage.getItem('neonDodgeDailyReward')===today}catch(e){}
 const cards=skins.map(k=>{
 const owned=ownedSkins.includes(k.name),selected=selectedSkin===k.name;
 const action=selected?'EQUIPPED':owned?'SELECT':('BUY · '+k.cost+' COINS');
 return '<div class="shop-card" style="border-color:'+k.color+'"><div class="shop-swatch" style="background:'+k.color+';box-shadow:0 0 16px '+k.color+'"></div><div class="shop-info"><b>'+k.name+'</b><small>'+(owned?'UNLOCKED':'LOCKED · '+k.cost+' COINS')+'</small></div><button class="secondary shop-action" data-skin="'+k.name+'" '+(selected?'disabled':'')+'>'+action+'</button></div>';
 }).join('');
-overlay.innerHTML='<div class="panel shop-panel"><div class="eyebrow">CHARACTER STORE</div><h1 style="font-size:32px">SKIN SHOP</h1><p>YOUR COINS: <b>'+totalCoins+'</b></p><div class="shop-list">'+cards+'</div><button class="primary" id="closeShop" style="margin-top:12px">CLOSE SHOP</button><p id="shopMessage" class="shop-message">Buy a skin, then select it.</p></div>';
+overlay.innerHTML='<div class="panel shop-panel"><div class="eyebrow">CHARACTER STORE</div><h1 style="font-size:32px">SKIN SHOP</h1><p>YOUR COINS: <b id="shopCoinBalance">'+totalCoins+'</b></p><button class="primary" id="dailyReward" '+(claimedToday?'disabled':'')+'>'+(claimedToday?'DAILY REWARD CLAIMED':'CLAIM DAILY REWARD · +50 COINS')+'</button><div class="shop-list" style="margin-top:10px">'+cards+'</div><button class="primary" id="closeShop" style="margin-top:12px">CLOSE SHOP</button><p id="shopMessage" class="shop-message">'+(claimedToday?'Come back tomorrow for another reward.':'Claim your free daily coins to get started.')+'</p></div>';
 overlay.style.display='grid';
+$('dailyReward').addEventListener('click',e=>{
+e.preventDefault();e.stopPropagation();
+if(claimedToday)return;
+totalCoins+=50;claimedToday=true;coinsEl.textContent=totalCoins;
+try{localStorage.setItem('neonDodgeCoins',String(totalCoins));localStorage.setItem('neonDodgeDailyReward',today)}catch(e){}
+$('shopCoinBalance').textContent=totalCoins;
+$('dailyReward').textContent='DAILY REWARD CLAIMED';$('dailyReward').disabled=true;
+$('shopMessage').textContent='50 coins added! You can now buy the FIRE skin.';
+});
 overlay.querySelectorAll('[data-skin]').forEach(btn=>btn.addEventListener('click',e=>{
 e.preventDefault();e.stopPropagation();
 const skin=skins.find(k=>k.name===btn.dataset.skin);
 if(!skin||selectedSkin===skin.name)return;
 if(!ownedSkins.includes(skin.name)){
-if(totalCoins<skin.cost){const msg=$('shopMessage');msg.textContent='NOT ENOUGH COINS — COLLECT MORE IN GAME';return}
+if(totalCoins<skin.cost){$('shopMessage').textContent='NOT ENOUGH COINS — CLAIM YOUR DAILY REWARD';return}
 totalCoins-=skin.cost;ownedSkins.push(skin.name);coinsEl.textContent=totalCoins;
 }
 selectedSkin=skin.name;
