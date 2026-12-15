@@ -2,62 +2,80 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#080d1c">
-<title>NEON DODGE</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070b18">
+<title>NEON DODGE — Arcade</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d1c;color:#f4f7ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
-body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 10%,#18274a 0,#080d1c 62%)}
-#app{width:min(100vw,520px);height:100dvh;max-height:920px;display:flex;flex-direction:column;padding:18px 16px 16px;gap:12px}
-header{display:flex;align-items:center;justify-content:space-between}.brand{font-weight:950;letter-spacing:3px;font-size:19px}.brand span{color:#39e6d0}.pill{border:1px solid #344363;border-radius:30px;padding:7px 12px;color:#aab9d8;font-size:12px}
-.stats{display:flex;justify-content:space-between;gap:10px}.stat{flex:1;background:#121c32;border:1px solid #263656;border-radius:14px;padding:9px 12px}.stat small{display:block;color:#8293b7;font-size:10px;letter-spacing:1.4px}.stat strong{font-size:21px}
-#stage{position:relative;flex:1;min-height:300px;border:1px solid #304368;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#101c34,#0b1327);box-shadow:0 18px 60px #0008}
+:root{color-scheme:dark;--bg:#070b18;--panel:#101a30;--line:#263957;--cyan:#48f0dc;--pink:#ff527d;--muted:#91a3c5}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#f4f7ff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
+body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0%,#1a3154 0%,#0b1326 42%,#070b18 78%)}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#app{width:min(100vw,540px);height:100dvh;max-height:960px;display:flex;flex-direction:column;padding: max(14px,env(safe-area-inset-top)) 15px max(13px,env(safe-area-inset-bottom));gap:12px}
+header{display:flex;align-items:center;justify-content:space-between;min-height:34px}.brand{font-size:19px;font-weight:1000;letter-spacing:3px}.brand span{color:var(--cyan)}.top-actions{display:flex;gap:8px}.icon-btn{width:38px;height:36px;border:1px solid #304362;border-radius:12px;background:#14213a;color:#eaf4ff;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{padding:9px 12px;background:linear-gradient(145deg,#15223b,#10192c);border:1px solid var(--line);border-radius:15px;box-shadow:inset 0 1px #ffffff08}.stat small{display:block;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.5px}.stat strong{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+#stage{position:relative;flex:1;min-height:280px;border:1px solid #35496b;border-radius:23px;overflow:hidden;background:linear-gradient(180deg,#101d36,#091225);box-shadow:0 20px 65px #0009,inset 0 0 40px #1c3d651c}
 canvas{width:100%;height:100%;display:block}
-.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:25px;background:#071020c9;text-align:center}
-.panel{max-width:300px}.panel h1{font-size:35px;line-height:1;margin:0 0 12px;letter-spacing:2px}.panel p{color:#aab8d3;line-height:1.5;font-size:14px}
-button{border:0;border-radius:14px;background:linear-gradient(135deg,#40ead4,#20b9e8);color:#071322;font-weight:900;font-size:16px;padding:14px 28px;min-width:175px;box-shadow:0 8px 28px #23d9cf33}
-.hint{text-align:center;color:#8394b5;font-size:12px;letter-spacing:.3px}.controls{display:flex;justify-content:center;gap:12px}.controls button{min-width:0;width:76px;padding:12px;font-size:20px;background:#172542;color:#eaf5ff;border:1px solid #34496e;box-shadow:none}
-@media(min-height:760px){#app{padding-top:24px;gap:16px}.stat{padding:12px 14px}#stage{min-height:400px}}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:22px;background:linear-gradient(180deg,#071020d9,#071020ed);text-align:center;backdrop-filter:blur(5px)}
+.panel{width:min(100%,310px)}.eyebrow{color:var(--cyan);font-size:10px;font-weight:900;letter-spacing:3px;margin-bottom:12px}.panel h1{font-size:clamp(36px,10vw,48px);line-height:.94;margin:0 0 15px;letter-spacing:2px;font-weight:1000}.panel h1 span{color:var(--cyan);text-shadow:0 0 25px #48f0dc55}.panel p{color:#aab9d4;line-height:1.55;font-size:13px;margin:0 0 20px}
+.primary{width:100%;border:0;border-radius:14px;padding:15px 22px;background:linear-gradient(120deg,#54f5dc,#32c6ed);color:#061321;font-weight:1000;font-size:15px;letter-spacing:1px;box-shadow:0 8px 28px #23d9cf38}
+.secondary{width:100%;margin-top:9px;padding:12px;border:1px solid #34496a;border-radius:13px;background:#14213a;color:#eaf4ff;font-weight:800}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.controls button{height:54px;border:1px solid #34496e;border-radius:16px;background:linear-gradient(145deg,#192b49,#111e35);color:#eaf5ff;font-size:22px;font-weight:900;box-shadow:0 7px 18px #0003;touch-action:none;user-select:none}
+.controls button:active{border-color:var(--cyan);background:#1b3b4a;transform:scale(.98)}
+.hint{text-align:center;color:#8194b8;font-size:10px;font-weight:800;letter-spacing:1.4px}
+#toast{position:absolute;top:13px;left:50%;transform:translateX(-50%);padding:7px 12px;border:1px solid #426078;border-radius:30px;background:#0a1729d9;color:var(--cyan);font-size:10px;font-weight:900;letter-spacing:1px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+@media(min-height:760px){#app{gap:15px}.stat{padding:12px 14px}#stage{min-height:380px}.controls button{height:60px}}
 </style>
 </head>
-<body><main id="app">
-<header><div class="brand">NEON <span>DODGE</span></div><div class="pill">ARCADE • 01</div></header>
+<body>
+<main id="app">
+<header><div class="brand">NEON <span>DODGE</span></div><div class="top-actions"><button class="icon-btn" id="soundBtn" aria-label="Toggle sound">♫</button><button class="icon-btn" id="pauseBtn" aria-label="Pause game" hidden>Ⅱ</button></div></header>
 <section class="stats"><div class="stat"><small>SCORE</small><strong id="score">0</strong></div><div class="stat"><small>BEST</small><strong id="best">0</strong></div><div class="stat"><small>LEVEL</small><strong id="level">1</strong></div></section>
-<div id="stage"><canvas id="game"></canvas><div class="overlay" id="overlay"><div class="panel"><h1>NEON<br><span style="color:#39e6d0">DODGE</span></h1><p>Dodge the falling blocks. Move left and right, survive as long as you can, and beat your best score.</p><button id="start">PLAY NOW</button><p style="font-size:11px">Drag, tap the sides, or use the buttons below.</p></div></div></div>
-<div class="controls"><button id="left" aria-label="Move left">◀</button><button id="right" aria-label="Move right">▶</button></div>
-<div class="hint">DRAG TO MOVE  ·  AVOID THE RED BLOCKS</div>
+<div id="stage"><canvas id="game"></canvas><div id="toast">LEVEL UP</div><div class="overlay" id="overlay"><div class="panel"><div class="eyebrow">ARCADE CHALLENGE · 01</div><h1>NEON<br><span>DODGE</span></h1><p>Dodge the falling energy blocks. Survive longer, level up, and beat your personal best.</p><button class="primary" id="startBtn">START GAME</button><p style="font-size:11px;margin:13px 0 0">Drag anywhere on the arena or use the arrow controls.</p></div></div></div>
+<div class="controls"><button id="leftBtn" aria-label="Move left">◀</button><button id="rightBtn" aria-label="Move right">▶</button></div>
+<div class="hint">MOVE · DODGE · SURVIVE</div>
 </main>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),stage=document.getElementById('stage');
-const scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),levelEl=document.getElementById('level'),overlay=document.getElementById('overlay'),startBtn=document.getElementById('start');
-let w=0,h=0,player,blocks=[],particles=[],score=0,best=Number(localStorage.getItem('neonDodgeBest')||0),running=false,last=0,spawn=0,speed=190,move=0;
-bestEl.textContent=best;
-function resize(){const r=stage.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);if(!player)player={x:w/2,y:h-58,r:13};player.y=h-58;player.x=Math.max(18,Math.min(w-18,player.x))}
+const $=id=>document.getElementById(id),scoreEl=$('score'),bestEl=$('best'),levelEl=$('level'),overlay=$('overlay'),pauseBtn=$('pauseBtn'),soundBtn=$('soundBtn'),toast=$('toast');
+let w=0,h=0,dpr=1,player,blocks=[],particles=[],score=0,best=0,running=false,paused=false,last=0,spawn=0,speed=185,move=0,soundOn=false,audio=null,toastTimer=0;
+try{best=Number(localStorage.getItem('neonDodgeBest')||0)||0}catch(e){}bestEl.textContent=best;
+function resize(){const r=stage.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(!player)player={x:w/2,y:h-55,r:13};player.y=h-55;player.x=clamp(player.x,player.r+5,w-player.r-5);draw()}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 new ResizeObserver(resize).observe(stage);resize();
-function reset(){score=0;speed=190;spawn=0;blocks=[];particles=[];player={x:w/2,y:h-58,r:13};scoreEl.textContent='0';levelEl.textContent='1'}
-function start(){reset();running=true;overlay.style.display='none';last=performance.now();requestAnimationFrame(loop)}
-function end(){running=false;best=Math.max(best,Math.floor(score));localStorage.setItem('neonDodgeBest',best);bestEl.textContent=best;overlay.innerHTML='<div class="panel"><h1>GAME<br><span style="color:#ff5579">OVER</span></h1><p>Your score: <b>'+Math.floor(score)+'</b><br>Best score: <b>'+best+'</b></p><button id="again">TRY AGAIN</button></div>';overlay.style.display='grid';document.getElementById('again').onclick=start}
-function burst(x,y){for(let i=0;i<18;i++)particles.push({x,y,vx:(Math.random()-.5)*220,vy:(Math.random()-.5)*220,life:.55})}
-function loop(t){if(!running)return;let dt=Math.min((t-last)/1000,.035);last=t;score+=dt*10;speed=190+Math.min(score*2.4,280);spawn-=dt;if(spawn<=0){let bw=25+Math.random()*28;blocks.push({x:8+Math.random()*(w-bw-16),y:-35,bw,bh:20+Math.random()*24});spawn=Math.max(.27,.82-score/260)}
-player.x+=move*300*dt;player.x=Math.max(player.r+5,Math.min(w-player.r-5,player.x));
-for(let b of blocks)b.y+=speed*dt;
-blocks=blocks.filter(b=>b.y<h+50);
-for(let b of blocks){let nx=Math.max(b.x,Math.min(player.x,b.x+b.bw)),ny=Math.max(b.y,Math.min(player.y,b.y+b.bh));if((player.x-nx)**2+(player.y-ny)**2<(player.r+2)**2){burst(player.x,player.y);draw();end();return}}
-for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}particles=particles.filter(p=>p.life>0);
-scoreEl.textContent=Math.floor(score);levelEl.textContent=1+Math.floor(score/100);draw();requestAnimationFrame(loop)}
-function draw(){ctx.clearRect(0,0,w,h);ctx.strokeStyle='#263958';ctx.lineWidth=1;for(let x=0;x<w;x+=36){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=0;y<h;y+=36){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
-for(let b of blocks){ctx.shadowBlur=15;ctx.shadowColor='#ff426b';ctx.fillStyle='#ff426b';round(b.x,b.y,b.bw,b.bh,6);ctx.shadowBlur=0}
-for(let p of particles){ctx.globalAlpha=Math.max(0,p.life*2);ctx.fillStyle='#42ead8';ctx.fillRect(p.x,p.y,3,3)}ctx.globalAlpha=1;
-ctx.shadowBlur=22;ctx.shadowColor='#39e6d0';ctx.fillStyle='#39e6d0';ctx.beginPath();ctx.moveTo(player.x,player.y-player.r-3);ctx.lineTo(player.x+player.r,player.y+player.r);ctx.lineTo(player.x-player.r,player.y+player.r);ctx.closePath();ctx.fill();ctx.shadowBlur=0}
+function tone(freq=440,duration=.06,type='sine'){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.045,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration)}catch(e){}}
+function reset(){score=0;speed=185;spawn=.5;blocks=[];particles=[];move=0;player={x:w/2,y:h-55,r:13};scoreEl.textContent='0';levelEl.textContent='1'}
+function start(){reset();running=true;paused=false;overlay.style.display='none';pauseBtn.hidden=false;pauseBtn.textContent='Ⅱ';last=performance.now();tone(620,.1);requestAnimationFrame(loop)}
+function showOverlay(title,subtitle,button,accent){overlay.innerHTML='<div class="panel"><div class="eyebrow">NEON DODGE</div><h1>'+title+'</h1><p>'+subtitle+'</p><button class="primary" id="overlayAction">'+button+'</button></div>';overlay.style.display='grid';overlay.querySelector('h1').style.color=accent||'#48f0dc';$('overlayAction').onclick=()=>{if(paused){paused=false;overlay.style.display='none';pauseBtn.textContent='Ⅱ';last=performance.now();requestAnimationFrame(loop)}else start()}}
+function end(){running=false;paused=false;pauseBtn.hidden=true;best=Math.max(best,Math.floor(score));try{localStorage.setItem('neonDodgeBest',String(best))}catch(e){}bestEl.textContent=best;tone(130,.22,'sawtooth');showOverlay('GAME<br>OVER','Your score: <b>'+Math.floor(score)+'</b><br>Personal best: <b>'+best+'</b>','TRY AGAIN','#ff527d')}
+function pause(){if(!running)return;paused=true;pauseBtn.textContent='▶';showOverlay('PAUSED','Take a breath. Your run is waiting.','RESUME','#48f0dc')}
+function levelToast(){toast.style.opacity='1';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.opacity='0',850);tone(720,.08)}
+function burst(x,y){for(let i=0;i<22;i++)particles.push({x,y,vx:(Math.random()-.5)*250,vy:(Math.random()-.5)*250,life:.6,max:.6})}
+function loop(t){if(!running||paused)return;let dt=Math.min((t-last)/1000,.035);last=t;score+=dt*10;const level=1+Math.floor(score/100);speed=185+Math.min(score*2.3,330);if(level!==Number(levelEl.textContent)){levelEl.textContent=level;levelToast()}
+spawn-=dt;if(spawn<=0){const bw=24+Math.random()*30;blocks.push({x:8+Math.random()*Math.max(1,w-bw-16),y:-38,bw,bh:20+Math.random()*24,phase:Math.random()*6});spawn=Math.max(.24,.78-score/300)}
+player.x=clamp(player.x+move*320*dt,player.r+5,w-player.r-5);
+for(const b of blocks)b.y+=speed*dt;blocks=blocks.filter(b=>b.y<h+50);
+for(const b of blocks){const nx=clamp(player.x,b.x,b.x+b.bw),ny=clamp(player.y,b.y,b.y+b.bh);if((player.x-nx)**2+(player.y-ny)**2<(player.r+2)**2){burst(player.x,player.y);draw();end();return}}
+for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}particles=particles.filter(p=>p.life>0);
+scoreEl.textContent=Math.floor(score);draw();requestAnimationFrame(loop)}
 function round(x,y,ww,hh,r){ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);ctx.fill()}
+function draw(){if(!ctx||!w||!h)return;ctx.clearRect(0,0,w,h);
+const grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#101e38');grad.addColorStop(1,'#091225');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+ctx.strokeStyle='#26395855';ctx.lineWidth=1;for(let x=0;x<w;x+=36){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=0;y<h;y+=36){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+for(const b of blocks){ctx.shadowBlur=17;ctx.shadowColor='#ff527d';ctx.fillStyle='#ff527d';round(b.x,b.y,b.bw,b.bh,6);ctx.shadowBlur=0;ctx.fillStyle='#ffd5df55';round(b.x+4,b.y+4,Math.max(2,b.bw-8),3,2)}
+for(const p of particles){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle='#48f0dc';ctx.fillRect(p.x,p.y,3,3)}ctx.globalAlpha=1;
+if(player){ctx.shadowBlur=24;ctx.shadowColor='#48f0dc';ctx.fillStyle='#48f0dc';ctx.beginPath();ctx.moveTo(player.x,player.y-player.r-4);ctx.lineTo(player.x+player.r,player.y+player.r);ctx.lineTo(player.x-player.r,player.y+player.r);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#eaffff';ctx.beginPath();ctx.arc(player.x,player.y+3,3,0,Math.PI*2);ctx.fill()}}
 function steer(dir){move=dir}
-document.getElementById('left').addEventListener('pointerdown',e=>{e.preventDefault();steer(-1)});document.getElementById('right').addEventListener('pointerdown',e=>{e.preventDefault();steer(1)});
-for(let id of ['left','right'])document.getElementById(id).addEventListener('pointerup',()=>steer(0));
-for(let id of ['left','right'])document.getElementById(id).addEventListener('pointerleave',()=>steer(0));
-stage.addEventListener('pointerdown',e=>{if(!running)return;const r=stage.getBoundingClientRect();player.x=e.clientX-r.left});
-stage.addEventListener('pointermove',e=>{if(!running||e.buttons===0)return;const r=stage.getBoundingClientRect();player.x=e.clientX-r.left});
-window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')steer(-1);if(e.key==='ArrowRight'||e.key==='d')steer(1)});
-window.addEventListener('keyup',()=>steer(0));startBtn.addEventListener('click',start);draw();
+function bindHold(id,dir){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);steer(dir)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>steer(0)))}
+bindHold('leftBtn',-1);bindHold('rightBtn',1);
+stage.addEventListener('pointerdown',e=>{if(!running||paused)return;const r=stage.getBoundingClientRect();player.x=clamp(e.clientX-r.left,player.r+5,w-player.r-5)});
+stage.addEventListener('pointermove',e=>{if(!running||paused||e.buttons===0)return;const r=stage.getBoundingClientRect();player.x=clamp(e.clientX-r.left,player.r+5,w-player.r-5)});
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a'){e.preventDefault();steer(-1)}if(e.key==='ArrowRight'||e.key.toLowerCase()==='d'){e.preventDefault();steer(1)}if(e.key===' '){e.preventDefault();if(running&&!paused)pause();else if(paused)$('overlayAction').click()}});
+window.addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight','a','d'].includes(e.key))steer(0)});
+pauseBtn.addEventListener('click',()=>{if(paused){paused=false;overlay.style.display='none';pauseBtn.textContent='Ⅱ';last=performance.now();requestAnimationFrame(loop)}else pause()});
+soundBtn.addEventListener('click',()=>{soundOn=!soundOn;soundBtn.textContent=soundOn?'♫':'♪';soundBtn.style.color=soundOn?'#48f0dc':'#eaf4ff';tone(540,.07)});
+$('startBtn').addEventListener('click',start);draw();
 })();
-</script></body></html>
+</script>
+</body>
+</html>
